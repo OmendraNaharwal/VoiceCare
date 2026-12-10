@@ -205,7 +205,7 @@ export default function DashboardPage() {
                 className="text-xs font-semibold text-slate-400 hover:text-slate-700"
                 onClick={() => {
                   setQuery('');
-                  fetchPatients('', scope);
+                  fetchPatients('');
                 }}
               >
                 Clear

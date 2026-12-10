@@ -1,27 +1,23 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useMemo, useState } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const rawUser = localStorage.getItem('voicecare_user');
     const token = localStorage.getItem('voicecare_token');
 
     if (rawUser && token) {
       try {
-        setUser(JSON.parse(rawUser));
+        return JSON.parse(rawUser);
       } catch {
         localStorage.removeItem('voicecare_user');
         localStorage.removeItem('voicecare_token');
       }
     }
-
-    setLoading(false);
-  }, []);
+    return null;
+  });
 
   const login = async ({ email, password }) => {
     const { data } = await api.post('/auth/login', { email, password });
@@ -49,15 +45,9 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading]);
+  const value = useMemo(() => ({ user, loading: false, login, register, logout }), [user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used inside AuthProvider');
-  }
-  return context;
-};
+export default AuthContext;

@@ -13,3 +13,18 @@ phone_screen.png
 *.onnx
 *.bin
 android/app/src/main/assets/sherpa-onnx/
+
+# Local environment overrides
+.env.*
+!.env.example
+
+# Terraform state and provider cache
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Android local SDK config
+android/local.properties
+
+# Docker Compose local overrides
+docker-compose.override.yml

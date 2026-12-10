@@ -44,7 +44,27 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    fetchPatients('');
+    let active = true;
+
+    const loadPatients = async () => {
+      try {
+        const { data } = await api.get('/patients', {
+          params: { q: '', limit: 50 },
+        });
+        if (active) setPatients(data.patients || []);
+      } catch (fetchError) {
+        if (active) {
+          setError(fetchError?.response?.data?.error || fetchError.message || 'Failed to load patients');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadPatients();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const stats = useMemo(() => {

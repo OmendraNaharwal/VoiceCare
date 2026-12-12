@@ -29,6 +29,7 @@ jobs:
 
   docker:
     name: Build Docker images
+    needs: frontend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,3 +66,29 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.frontend_meta.outputs.tags }}
           labels: ${{ steps.frontend_meta.outputs.labels }}
+
+  deploy-images:
+    name: Deploy GHCR images to Render
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_IMAGE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger backend image deploy
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "Missing RENDER_BACKEND_DEPLOY_HOOK GitHub secret" >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "$DEPLOY_HOOK"
+
+      - name: Trigger frontend image deploy
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "Missing RENDER_FRONTEND_DEPLOY_HOOK GitHub secret" >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "$DEPLOY_HOOK"

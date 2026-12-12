@@ -43,7 +43,13 @@ GitHub Actions runs frontend lint/build and Docker image builds on pull requests
 - `ghcr.io/omendranaharwal/voicecare-backend`
 - `ghcr.io/omendranaharwal/voicecare-frontend`
 
-The workflow publishes images; it does not deploy them to a permanent host. Stable hosting requires an always-on server or a managed container service, a persistent MongoDB database, and a stable hostname. The current Quick Tunnel URL is temporary.
+By default, the workflow publishes images to GHCR without deploying them. Stable hosting requires a managed container service, a persistent MongoDB database, and a stable hostname. The current Quick Tunnel URL is temporary.
+
+#### Optional: deploy the GHCR images to Render
+
+The current Render Git-backed services build directly from this repository. To deploy the GHCR images instead, create image-backed Render web services for both the backend and the Dockerized frontend. The frontend image listens on Render's `PORT` and proxies `/api` to the backend configured by the `API_UPSTREAM` environment variable; keep the value as the backend service's HTTPS origin with no trailing slash. Set the backend's `CLIENT_URL` to the frontend image-backed service URL. If either GHCR package is private, add a Render registry credential with GitHub `read:packages` access.
+
+Once both image-backed services are created and verified, add these repository secrets in GitHub Actions: `RENDER_BACKEND_DEPLOY_HOOK` and `RENDER_FRONTEND_DEPLOY_HOOK` (copy each service's Deploy Hook URL from Render). Add the repository variable `RENDER_IMAGE_DEPLOY_ENABLED=true` only after both secrets exist. The CI workflow will then publish images only after frontend checks pass and trigger Render deploy hooks. Image-backed Render services do not redeploy automatically when a registry tag changes.
 
 ### Stable hosted demo on Render (no custom domain)
 

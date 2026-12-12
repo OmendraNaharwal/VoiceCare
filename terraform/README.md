@@ -25,7 +25,13 @@ cd terraform
 terraform init
 ```
 
-The next step is to add Terraform resource definitions matching the live Render
-services and import their `srv-...` IDs. Keep `terraform.tfstate` private; it can
-contain service configuration and sensitive values. The repository `.gitignore`
-already excludes Terraform state and provider cache files.
+`services.tf` defines the existing backend and frontend GHCR services, and
+`imports.tf` records their Render IDs. The environment variables remain managed
+in Render and are ignored by Terraform. Keep `terraform.tfstate` private; it can
+contain sensitive values. The repository `.gitignore` excludes state, the
+generated configuration, and provider cache files.
+
+GitHub Actions checks Terraform formatting and validates the configuration. It
+does not run `plan`: the current Terraform state is local and is not available
+to GitHub Actions. Configure a remote state backend before adding automated
+plans or applies.

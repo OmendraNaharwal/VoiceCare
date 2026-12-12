@@ -1,6 +1,62 @@
 # 🏥 VoiceCare — System Flow Diagrams
 > Share these with your team to understand the full pipeline.
 
+## Run locally with Docker
+
+### Requirements
+
+- Docker Desktop with the Linux engine running
+- A project-root `.env` file (copy `.env.example` and set valid MongoDB and AI credentials)
+
+Start the app from the repository root:
+
+```powershell
+docker compose up --build
+```
+
+Open [http://localhost](http://localhost). The frontend, API, and MongoDB run as separate containers. MongoDB data is stored in the `mongo_data` Docker volume.
+
+To start in the background instead, use `docker compose up --build -d`. Check container status and logs with:
+
+```powershell
+docker compose ps
+docker compose logs -f backend
+```
+
+Stop the app with `docker compose down`. This keeps the MongoDB volume. To also delete the local database, run `docker compose down -v`.
+
+### Share a temporary protected demo URL
+
+Install the Windows `cloudflared` executable from the [official Cloudflare downloads page](https://developers.cloudflare.com/tunnel/downloads/). Start the Docker app first, then run this in a separate PowerShell window (update the executable path and email):
+
+```powershell
+cd D:\serues\Movies
+.\cloudflared-windows-amd64.exe tunnel --url http://localhost:80 --allowed-mail "you@example.com"
+```
+
+Open the generated `https://*.trycloudflare.com` URL and verify the email PIN. Keep Docker and the tunnel terminal running while sharing the demo. Stop the tunnel with `Ctrl+C`; restarting a Quick Tunnel creates a different temporary URL. Quick Tunnels are for development and demos, not reliable production hosting. Use dummy data only.
+
+### CI and container images
+
+GitHub Actions runs frontend lint/build and Docker image builds on pull requests. A push to `main` also publishes these images to GitHub Container Registry (GHCR), tagged `latest` and with the commit SHA:
+
+- `ghcr.io/omendranaharwal/voicecare-backend`
+- `ghcr.io/omendranaharwal/voicecare-frontend`
+
+The workflow publishes images; it does not deploy them to a permanent host. Stable hosting requires an always-on server or a managed container service, a persistent MongoDB database, and a stable hostname. The current Quick Tunnel URL is temporary.
+
+### Stable hosted demo on Render (no custom domain)
+
+The root `render.yaml` Blueprint describes a Render static frontend and Docker backend. Render assigns stable `onrender.com` hostnames, and `autoDeployTrigger: checksPass` waits for GitHub checks before source-based deploys. This path builds from the repository; GHCR images continue to be published separately by GitHub Actions.
+
+1. Create a MongoDB Atlas database and copy its application connection URI. The MongoDB container in `docker-compose.yml` is only for local use; Render uses Atlas so data persists independently of the app container.
+2. In Render, choose **New → Blueprint**, connect this GitHub repository, and select the `main` branch. Review the services and their plans before applying.
+3. When prompted, enter `MONGODB_URI`, `DEEPGRAM_API_KEY`, and `GROQ_API_KEY` in Render's secret fields. Render generates `JWT_SECRET`. Never put these values in this file or Git.
+4. In Atlas Network Access, allow the Render backend to connect. Render Free does not provide fixed outbound IP addresses; restrict access appropriately for your chosen Atlas setup and use a strong database password.
+5. Wait for the backend and frontend deploys to pass. Use the frontend's `onrender.com` URL; the Blueprint wires frontend API requests and backend CORS to the two service URLs.
+
+Render Free web services sleep after 15 minutes without traffic and can take about a minute to wake. They are for demos, not production. Render's free filesystem is ephemeral, so keep MongoDB on Atlas. See [Render free instance limits](https://render.com/docs/free) and the [Blueprint reference](https://render.com/docs/blueprint-spec).
+
 ---
 
 ## 1. End-to-End MVP Flow (The Big Picture)

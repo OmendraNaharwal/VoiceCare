@@ -22,6 +22,7 @@ android/app/src/main/assets/sherpa-onnx/
 *.tfstate
 *.tfstate.*
 .terraform/
+/terraform/generated.tf
 
 # Android local SDK config
 android/local.properties
